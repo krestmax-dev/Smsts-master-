@@ -1,0 +1,43 @@
+name: Build SMSTS Master APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Extract application
+        run: |
+          unzip -p SMSTS_Master_Flutter_MVP_v0.1.zip smsts_master/browser-upload/SMSTS-source.zip > /tmp/source.zip
+          unzip -o /tmp/source.zip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.35.7'
+          channel: stable
+
+      - run: bash tool/setup_android.sh
+      - run: flutter pub get
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter build apk --debug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SMSTS-Master-Android
+          path: build/app/outputs/flutter-apk/app-debug.apk
