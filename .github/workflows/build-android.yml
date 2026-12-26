@@ -21,6 +21,10 @@ jobs:
           unzip -p SMSTS_Master_Flutter_MVP_v0.1.zip smsts_master/browser-upload/SMSTS-source.zip > /tmp/source.zip
           unzip -o /tmp/source.zip
 
+      - name: Fix screen interaction test
+        run: |
+          sed -i "s/scrollUntilVisible(find.text('Next question'), 150);/scrollUntilVisible(find.text('Next question'), 150, scrollable: find.byType(Scrollable).first);/" test/widget_test.dart
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
